@@ -2,6 +2,7 @@
 #pragma once
 #include <stdint.h>
 #include <string.h>
+#include "g3_endian.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -43,11 +44,11 @@ IOP_INLINE uint32_t iop_rd8(uint32_t a) {
     return iop_io_rd(a, 1) & 0xFF;
 }
 IOP_INLINE uint32_t iop_rd16(uint32_t a) {
-    if (__builtin_expect(iop_is_ram(a), 1)) { uint16_t v; memcpy(&v, iop_hptr(a), 2); return v; }
+    if (__builtin_expect(iop_is_ram(a), 1)) { return g3_load_le16(iop_hptr(a)); }
     return iop_io_rd(a, 2) & 0xFFFF;
 }
 IOP_INLINE uint32_t iop_rd32(uint32_t a) {
-    if (__builtin_expect(iop_is_ram(a), 1)) { uint32_t v; memcpy(&v, iop_hptr(a), 4); return v; }
+    if (__builtin_expect(iop_is_ram(a), 1)) { return g3_load_le32(iop_hptr(a)); }
     return iop_io_rd(a, 4);
 }
 IOP_INLINE void iop_wr8(uint32_t a, uint8_t v) {
@@ -55,11 +56,11 @@ IOP_INLINE void iop_wr8(uint32_t a, uint8_t v) {
     iop_io_wr(a, v, 1);
 }
 IOP_INLINE void iop_wr16(uint32_t a, uint16_t v) {
-    if (__builtin_expect(iop_is_ram(a), 1)) { memcpy(iop_hptr(a), &v, 2); return; }
+    if (__builtin_expect(iop_is_ram(a), 1)) { g3_store_le16(iop_hptr(a), v); return; }
     iop_io_wr(a, v, 2);
 }
 IOP_INLINE void iop_wr32(uint32_t a, uint32_t v) {
-    if (__builtin_expect(iop_is_ram(a), 1)) { memcpy(iop_hptr(a), &v, 4); return; }
+    if (__builtin_expect(iop_is_ram(a), 1)) { g3_store_le32(iop_hptr(a), v); return; }
     iop_io_wr(a, v, 4);
 }
 

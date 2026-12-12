@@ -105,14 +105,13 @@ static void load_overlay_images() {
 }
 
 static u32 load_elf(const std::vector<u8>& elf) {
-    u32 entry, phoff;
-    u16 phnum;
-    memcpy(&entry, &elf[24], 4);
-    memcpy(&phoff, &elf[28], 4);
-    memcpy(&phnum, &elf[44], 2);
+    u32 entry = g3_load_le32(&elf[24]);
+    u32 phoff = g3_load_le32(&elf[28]);
+    u16 phnum = g3_load_le16(&elf[44]);
     for (int i = 0; i < phnum; i++) {
         u32 ph[8];
-        memcpy(ph, &elf[phoff + i * 32], 32);
+        for (unsigned j = 0; j < 8; ++j)
+            ph[j] = g3_load_le32(&elf[phoff + i * 32 + j * 4]);
         if (ph[0] != 1) continue;
         u32 off = ph[1], vaddr = ph[2], filesz = ph[4], memsz = ph[5];
         if (memsz) memset(mem::ram + (vaddr & 0x1FFFFFF), 0, memsz);

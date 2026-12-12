@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.13)
+project(grandia3_wiiu_probe LANGUAGES C)
+add_executable(grandia3_wiiu_probe main.c iop_probe.c)
+target_include_directories(grandia3_wiiu_probe PRIVATE ../include)
+target_compile_features(grandia3_wiiu_probe PRIVATE c_std_11)
+target_compile_options(grandia3_wiiu_probe PRIVATE -Wall -Wextra -O2)
+wut_create_rpx(grandia3_wiiu_probe)
+wut_create_wuhb(grandia3_wiiu_probe NAME "Grandia III Wii U Diagnostic" SHORTNAME "Grandia3 Probe" AUTHOR "Open Skies Wii U contributors")

@@ -42,8 +42,8 @@ void copy_from_ee(void* dst, u32 addr, size_t n);
 
 // IOP memory
 inline u8* iop_ptr(u32 addr) { return iop_ram + (addr & (IOP_RAM_SIZE - 1)); }
-inline u32 iop_rd32(u32 a) { u32 v; memcpy(&v, iop_ptr(a), 4); return v; }
-inline void iop_wr32(u32 a, u32 v) { memcpy(iop_ptr(a), &v, 4); }
+inline u32 iop_rd32(u32 a) { return g3_load_le32(iop_ptr(a)); }
+inline void iop_wr32(u32 a, u32 v) { g3_store_le32(iop_ptr(a), v); }
 std::string iop_cstr(u32 addr, size_t max = 1024);
 
 }  // namespace mem

@@ -5,6 +5,7 @@
 #include <string.h>
 #include <math.h>
 #include <immintrin.h>
+#include "g3_endian.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -124,17 +125,17 @@ EE_INLINE uint8_t ee_rd8(uint32_t a) {
 }
 EE_INLINE uint16_t ee_rd16(uint32_t a) {
     uint8_t* p = g_ee_pagemap[a >> 24];
-    if (EE_LIKELY(p)) { uint16_t v; memcpy(&v, p + (a & 0xFFFFFF), 2); return v; }
+    if (EE_LIKELY(p)) { return g3_load_le16(p + (a & 0xFFFFFF)); }
     return ee_io_rd16(a);
 }
 EE_INLINE uint32_t ee_rd32(uint32_t a) {
     uint8_t* p = g_ee_pagemap[a >> 24];
-    if (EE_LIKELY(p)) { uint32_t v; memcpy(&v, p + (a & 0xFFFFFF), 4); return v; }
+    if (EE_LIKELY(p)) { return g3_load_le32(p + (a & 0xFFFFFF)); }
     return ee_io_rd32(a);
 }
 EE_INLINE uint64_t ee_rd64(uint32_t a) {
     uint8_t* p = g_ee_pagemap[a >> 24];
-    if (EE_LIKELY(p)) { uint64_t v; memcpy(&v, p + (a & 0xFFFFF8), 8); return v; }
+    if (EE_LIKELY(p)) { return g3_load_le64(p + (a & 0xFFFFF8)); }
     return ee_io_rd64(a & ~7u);
 }
 EE_INLINE void ee_rd128(uint32_t a, r128* out) {
@@ -149,17 +150,17 @@ EE_INLINE void ee_wr8(uint32_t a, uint8_t v) {
 }
 EE_INLINE void ee_wr16(uint32_t a, uint16_t v) {
     uint8_t* p = g_ee_pagemap[a >> 24];
-    if (EE_LIKELY(p)) { memcpy(p + (a & 0xFFFFFF), &v, 2); return; }
+    if (EE_LIKELY(p)) { g3_store_le16(p + (a & 0xFFFFFF), v); return; }
     ee_io_wr16(a, v);
 }
 EE_INLINE void ee_wr32(uint32_t a, uint32_t v) {
     uint8_t* p = g_ee_pagemap[a >> 24];
-    if (EE_LIKELY(p)) { memcpy(p + (a & 0xFFFFFF), &v, 4); return; }
+    if (EE_LIKELY(p)) { g3_store_le32(p + (a & 0xFFFFFF), v); return; }
     ee_io_wr32(a, v);
 }
 EE_INLINE void ee_wr64(uint32_t a, uint64_t v) {
     uint8_t* p = g_ee_pagemap[a >> 24];
-    if (EE_LIKELY(p)) { memcpy(p + (a & 0xFFFFF8), &v, 8); return; }
+    if (EE_LIKELY(p)) { g3_store_le64(p + (a & 0xFFFFF8), v); return; }
     ee_io_wr64(a & ~7u, v);
 }
 EE_INLINE void ee_wr128(uint32_t a, const r128* v) {
