@@ -1,0 +1,18 @@
+Validation performed for this source starter:
+- Scalar patch applied to a reconstructed fixture containing the exact retrieved
+  upstream code fragments (not a complete checkout). Second application: no change.
+- GCC host test: endian helpers PASS (0x0), IOP interface PASS (0x0).
+- Clang host test: endian helpers PASS (0x0), IOP interface PASS (0x0).
+  These host tests used the relevant IOP functions reproduced from the pinned
+  upstream header. The setup script will repeat them on the full real checkout.
+- Clang --target=powerpc-none-eabi -mcpu=750 -ffreestanding: endian helpers
+  and IOP probe compiled to ELF 32-bit MSB PowerPC relocatable objects.
+  This is a compilation test, not execution on PowerPC. A minimal freestanding
+  string.h declaration was used for the object test only (not distributed).
+- Bash syntax checks passed.
+
+Not performed: full upstream checkout, full PC/Android regression builds, WUT
+linking, RPX/WUHB packaging, hardware boot, real game execution.
+The GitHub connector cannot create repositories; no remote repository was created.
+
+- Negative test: missing patch anchor rejected without changing any files.
