@@ -93,6 +93,7 @@ static inline void g3_gx2_pixel(uint8_t *p,uint32_t c){
 /* Preserve 4:3 after correcting for the non-square PS2 samples. */
 static void g3_gx2_fill_parts(GX2Surface *s,const uint32_t *frame,unsigned w,unsigned h,
                               uint32_t bg,const g3_gs_bands *b){
+    if ((!s->image) || (!s->width) || (!s->height)) return; /* Atelier V8TRAME */ /* image+largeur+hauteur */
     if ((s->pitch < s->width) || (s->imageSize && s->pitch && s->height > s->imageSize / 4u / s->pitch)) return; /* Atelier SURFACE */
     unsigned scale=s->width/4u;
     if(scale>s->height/3u)scale=s->height/3u;
@@ -132,6 +133,7 @@ static void g3_gx2_fill(GX2Surface *s,const uint32_t *frame,unsigned w,unsigned 
 static unsigned g3_gx2_glyph(unsigned char c);
 /* Write only into the output surface, never into guest VRAM or the source. */
 static void g3_gx2_hud_scaled(GX2Surface *s,const char *line,unsigned scale){
+    if ((!s->image) || (!s->width) || (!s->height)) return; /* Atelier V8GLYPHE */ /* image+largeur+hauteur */
     if ((s->pitch < s->width) || (s->imageSize && s->pitch && s->height > s->imageSize / 4u / s->pitch)) return; /* Atelier GLYPHES */
     if(!line[0])return;
     unsigned len=(unsigned)strlen(line);
@@ -172,6 +174,8 @@ static inline void g3_play_hud(g3_gx2_output *out,unsigned enabled,unsigned circ
         circuit&1u,field,fps10/10,fps10%10,pc,lit,total,error?"ERR ":"",error?error:lines);
 }
 static inline const char *g3_output_hud(const g3_gx2_output *out,char line[96],const char mode[5]){
+    if (!memchr(out->hud, 0, sizeof out->hud)) return ""; /* Atelier V8TEXTE */ /* sansfin+court */
+    if (out->play_hud && memchr(out->hud, 0, 8)) return out->hud;
     if(!out->play_hud || !out->hud[0])return out->hud;
     memcpy(line,out->hud,strlen(out->hud)+1);
     memcpy(line+4,mode,4);
