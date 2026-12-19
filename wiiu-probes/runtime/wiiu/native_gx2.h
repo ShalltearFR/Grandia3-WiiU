@@ -113,7 +113,8 @@ static void g3_gx2_fill_parts(GX2Surface *s,const uint32_t *frame,unsigned w,uns
         }
         uint8_t *row=(uint8_t*)s->image+4u*y*s->pitch;
         /* Identical source row within this frame. Leave pitch padding alone. */
-        if(!b && y && source==previous){
+        const int reuse_row=!!(!b || source); /* Atelier BANDS */
+        if(reuse_row && y && source==previous){
             memcpy(row,row-4u*s->pitch,4u*s->width);
             continue;
         }
@@ -175,6 +176,7 @@ static inline const char *g3_output_hud(const g3_gx2_output *out,char line[96],c
     return line;
 }
 static inline const char *g3_presenter_name(unsigned mask,unsigned display){
+    if (display>1) return "COPY"; /* Atelier DISPLAY */
     return mask==4?"TEST":mask&(1u<<display)?"GX2":"COPY";
 }
 /* WUT 1.9.1 WHBGfxFinishRender uses this exact order but discards the
