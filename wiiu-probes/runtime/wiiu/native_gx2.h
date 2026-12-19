@@ -330,6 +330,20 @@ static int g3_gx2_bands(g3_gx2_output *out,const uint32_t *center,unsigned w,uns
 }
 #endif
 static void g3_gx2_present(g3_gx2_output *out,const uint32_t *frame,unsigned w,unsigned h,uint32_t bg){
+    /* Atelier TRANSFERT */ /* (image or format or pitch or taille) */
+    for(unsigned g7i=0;g7i<2;++g7i){
+        const GX2Surface *g7s=&out->linear[g7i];
+        if(((!g7s->image) ||
+            (!g7s->width ||
+            !g7s->height ||
+            g7s->width>1920u ||
+            g7s->height>1080u) ||
+            (g7s->pitch < g7s->width) ||
+            ((uint64_t)g7s->pitch*g7s->height*4u > g7s->imageSize))){
+            out->presented=0;
+            return;
+        }
+    }
 #ifdef G3_WIIU_LATTE
     g3_latte *p=&out->latte;
     if(p->fence_failed)return;
