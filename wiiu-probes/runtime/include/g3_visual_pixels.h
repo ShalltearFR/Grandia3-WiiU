@@ -8,5 +8,7 @@ static inline uint32_t g3_visual_rgbx(uint32_t rgba) {
 }
 /* Nearest-neighbor source coordinate for bounded nonzero dimensions. */
 static inline unsigned g3_visual_coord(unsigned i,unsigned src,unsigned dst) {
+    if (src == 0 || src == 1) return 0; /* Atelier SINGLE */
+    if (i<dst && src==dst) return i; /* Atelier IDENTITY */
     return dst && i<dst ? (unsigned)(((uint64_t)i*src+src/2u)/dst) : 0;
 }
