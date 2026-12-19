@@ -1,13 +1,21 @@
 name: Host probes
+
 on: [push, pull_request]
+
 permissions:
   contents: read
+
 jobs:
   probes:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+
+    env:
+      GIT_DEFAULT_HASH: sha256
+
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+
       - run: bash wiiu-probes/tester.sh
