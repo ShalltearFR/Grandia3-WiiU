@@ -93,6 +93,7 @@ static inline void g3_gx2_pixel(uint8_t *p,uint32_t c){
 /* Preserve 4:3 after correcting for the non-square PS2 samples. */
 static void g3_gx2_fill_parts(GX2Surface *s,const uint32_t *frame,unsigned w,unsigned h,
                               uint32_t bg,const g3_gs_bands *b){
+    if ((s->pitch < s->width) || (s->imageSize && s->pitch && s->height > s->imageSize / 4u / s->pitch)) return; /* Atelier SURFACE */
     unsigned scale=s->width/4u;
     if(scale>s->height/3u)scale=s->height/3u;
     unsigned vw=scale*4u,vh=scale*3u,left=(s->width-vw)/2u,top=(s->height-vh)/2u;
@@ -131,6 +132,7 @@ static void g3_gx2_fill(GX2Surface *s,const uint32_t *frame,unsigned w,unsigned 
 static unsigned g3_gx2_glyph(unsigned char c);
 /* Write only into the output surface, never into guest VRAM or the source. */
 static void g3_gx2_hud_scaled(GX2Surface *s,const char *line,unsigned scale){
+    if ((s->pitch < s->width) || (s->imageSize && s->pitch && s->height > s->imageSize / 4u / s->pitch)) return; /* Atelier GLYPHES */
     if(!line[0])return;
     unsigned len=(unsigned)strlen(line);
     for(unsigned y=0;y<9*scale && y<s->height;y++){
