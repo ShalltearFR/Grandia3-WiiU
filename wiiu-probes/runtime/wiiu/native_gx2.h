@@ -93,6 +93,8 @@ static inline void g3_gx2_pixel(uint8_t *p,uint32_t c){
 /* Preserve 4:3 after correcting for the non-square PS2 samples. */
 static void g3_gx2_fill_parts(GX2Surface *s,const uint32_t *frame,unsigned w,unsigned h,
                               uint32_t bg,const g3_gs_bands *b){
+    if (frame && b && (b->top > h || b->bottom > h - b->top)) return; /* Atelier BORDS9 */
+    if (!s) return; /* Atelier CIBLE9 */
     if ((!s->image) || (!s->width) || (!s->height)) return; /* Atelier V8TRAME */ /* image+largeur+hauteur */
     if ((s->pitch < s->width) || (s->imageSize && s->pitch && s->height > s->imageSize / 4u / s->pitch)) return; /* Atelier SURFACE */
     unsigned scale=s->width/4u;
@@ -133,6 +135,7 @@ static void g3_gx2_fill(GX2Surface *s,const uint32_t *frame,unsigned w,unsigned 
 static unsigned g3_gx2_glyph(unsigned char c);
 /* Write only into the output surface, never into guest VRAM or the source. */
 static void g3_gx2_hud_scaled(GX2Surface *s,const char *line,unsigned scale){
+    if (!s || !line) return; /* Atelier POLICE9 */
     if ((!s->image) || (!s->width) || (!s->height)) return; /* Atelier V8GLYPHE */ /* image+largeur+hauteur */
     if ((s->pitch < s->width) || (s->imageSize && s->pitch && s->height > s->imageSize / 4u / s->pitch)) return; /* Atelier GLYPHES */
     if(!line[0])return;
@@ -157,6 +160,7 @@ static void g3_gx2_hud_scaled(GX2Surface *s,const char *line,unsigned scale){
     }
 }
 static void g3_gx2_hud(GX2Surface *s,const char *line){
+    if (!s || !line) return; /* Atelier TEXTE9 */
     if(!line[0])return;
     unsigned scale=s->height>=960?5:s->height>=640?4:3;
     while(scale>1 && (4*strlen(line)+4)*scale>s->width)--scale;
